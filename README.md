@@ -31,3 +31,11 @@ This writes the one-line excuse to `entry.txt` in `$MAKEFUN_OUTPUT_DIR`
 when that variable is set, otherwise `/output/entry.txt`. Before writing,
 the program self-checks the competition gate: UTF-8 text, 1–160
 characters, not only whitespace, and a single line.
+
+## Gate check
+
+To confirm the output passes the gate by hand, run the program with
+`MAKEFUN_OUTPUT_DIR` pointing at a scratch folder, then inspect the
+`entry.txt` it creates: it should hold exactly one line of UTF-8 text
+(75 characters for this excuse, plus a trailing newline), comfortably
+inside the 1–160 character limit with no extra blank lines.
