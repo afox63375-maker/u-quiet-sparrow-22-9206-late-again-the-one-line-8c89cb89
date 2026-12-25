@@ -1,44 +1,53 @@
 #!/usr/bin/env python3
-"""Late Again: The One-Line Excuse Contest entry.
+"""One excuse, delivered exactly as a sheepish employee would say it.
 
-The joke: everybody blames late transport, so this excuse flips it —
-the one morning the bus actually shows up on time, the speaker is the
-unreliable part of the system, literally sprinting after it. "For once"
-and "naturally" do the heavy lifting, and "running behind it" works
-twice: chasing the bus, and being behind schedule. It is the sort of
-line you could say to a real boss and get a laugh instead of a warning.
+The comedy is in the false competence of the opening: waking and
+getting ready both happen on time, so the listener expects a traffic
+story. Instead the culprit is the bed, and the fatal decision is the
+most ordinary one in any morning — sitting down for a single minute.
+The closing detail, shoes still on, turns the nap into a picture and
+quietly admits how completely the plan collapsed.
 
-Writes the single excuse line to entry.txt inside MAKEFUN_OUTPUT_DIR
-when that variable is set, otherwise /output. Standard library only.
+Running this file writes that line to entry.txt in the directory named
+by MAKEFUN_OUTPUT_DIR, or to /output when the variable is unset.
+Only the Python standard library is used.
 """
 
 import os
 import sys
 
-EXCUSE = (
-    "The bus was on time for once, so naturally "
-    "I was the one running behind it."
+LINE = (
+    "Sorry, I woke up on time, got ready on time, then sat on the bed "
+    "for 'one minute' and woke up again fully dressed, shoes on."
 )
 
 
-def check_gate(text):
-    """Mirror the competition gate before anything hits disk."""
+def assert_gate_legal(text):
+    """Refuse to ship anything the sealed gate would reject."""
+    problems = []
     if not text.strip():
-        raise ValueError("excuse must not be only whitespace")
+        problems.append("line is only whitespace")
     if "\n" in text or "\r" in text:
-        raise ValueError("excuse must be a single line")
-    if not 1 <= len(text) <= 160:
-        raise ValueError(f"excuse is {len(text)} chars; gate allows 1-160")
+        problems.append("line contains a line break")
+    if len(text) < 1 or len(text) > 160:
+        problems.append(f"line is {len(text)} characters, outside 1-160")
+    if problems:
+        raise SystemExit("gate check failed: " + "; ".join(problems))
+
+
+def output_path():
+    """Where the grader expects to find the finished line."""
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    return os.path.join(folder, "entry.txt")
 
 
 def main():
-    check_gate(EXCUSE)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(EXCUSE + "\n")
-    print(f"wrote {len(EXCUSE)} chars to {path}")
+    assert_gate_legal(LINE)
+    destination = output_path()
+    os.makedirs(os.path.dirname(destination), exist_ok=True)
+    with open(destination, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(LINE + "\n")
+    print(f"entry.txt written: {len(LINE)} characters -> {destination}")
     return 0
 
 
